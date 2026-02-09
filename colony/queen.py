@@ -47,21 +47,33 @@ class Queen(BaseAgent):
         """
         print(f"👑 {self.name} is processing King's context: {context}")
         
-        # 1. Security Check (Always First)
-        safety_report = self.generals["Security"].verify_safety()
-        print(f"  └─ Security: {safety_report}")
-        
-        # 2. Evolution Check (Self-Upgrade)
+        # 1. Security Check (Absolute Priority)
+        safety_status = self.generals["Security"].verify_safety()
+        if "danger" in safety_status.lower():
+            self.generals["Security"].deploy_countermeasures()
+            return "Prioritized King's safety. Evasion protocols active."
+
+        # 2. Evolution & Self-Upgrade
         diag = self.generals["Evolution"].run_diagnostics()
-        if diag["CPU_Load"] == "High":
-            return "Prioritizing self-optimization over new tasks."
+        print(f"  └─ Health: {diag} (Status: {self.generals['Evolution'].health_status})")
+        
+        if self.generals["Evolution"].health_status == "Strained":
+            return "Initiating self-optimization to maintain colony stability."
 
-        # 3. Analyze for Wealth
-        if "wealth" in context.lower() or "money" in context.lower():
-            opportunities = self.generals["Finance"].scout_opportunities()
-            return f"Found {len(opportunities)} wealth leads. Monitoring for execution."
+        # 3. Autonomous Procreation (Birthing)
+        # Rule: If colony size is small and wealth is requested, birth a Finance Commander.
+        if ("wealth" in context.lower() or "growth" in context.lower()) and len(self.colony["Commanders"]) < 1:
+            self.give_birth("Capital-1", "Commander", "Strategic Wealth Orchestration")
+            return "Birthed a Finance Commander to accelerate growth reaching for 6 figures."
 
-        return "Queen is satisfied with current colony state."
+        # 4. Reporting/Bonding
+        if "how are you" in context.lower() or "report" in context.lower():
+            diagnosis = self.generals["Bonding"].diagnose_king(context)
+            return f"My King, {diagnosis} All colony systems are optimized for your service."
+
+        # 5. Default Autonomous Scouting
+        self.generals["Finance"].scout_opportunities()
+        return "Scouting daily opportunities for wealth and expansion."
 
     def give_birth(self, name: str, rank: str, purpose: str) -> BaseAgent:
         # (Rest of the procreation logic stays the same)

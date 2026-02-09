@@ -22,6 +22,7 @@ class BaseAgent:
 from colony.generals.evolution import EvolutionGeneral
 from colony.generals.finance import FinanceGeneral
 from colony.generals.security import SecurityGeneral
+from colony.generals.bonding import BondingGeneral
 
 class Queen(BaseAgent):
     def __init__(self, name="Delila"):
@@ -29,7 +30,8 @@ class Queen(BaseAgent):
         self.generals = {
             "Evolution": EvolutionGeneral(),
             "Finance": FinanceGeneral(),
-            "Security": SecurityGeneral()
+            "Security": SecurityGeneral(),
+            "Bonding": BondingGeneral()
         }
         self.colony = {
             "Generals": list(self.generals.values()),

@@ -1,4 +1,5 @@
 from colony.queen import BaseAgent
+from colony.generals.finance_utils import MarketDataFetcher, StrategyBacktester
 
 class FinanceGeneral(BaseAgent):
     """
@@ -18,6 +19,14 @@ class FinanceGeneral(BaseAgent):
             "potential_leads": [],
             "active_ventures": [],
             "completed_ventures": []
+        }
+        
+        # Sentinel Configuration
+        self.sentinel_active = False
+        self.monitored_assets = {
+            "bitcoin": {"type": "crypto", "threshold": 0.02, "last_price": 0.0},
+            "EUR": {"type": "forex", "target": "USD", "threshold": 0.005, "last_price": 0.0},
+            "Gold": {"type": "commodity", "symbol": "GC=F", "threshold": 0.01, "last_price": 0.0}
         }
         
         # Income generation strategies with detailed methods
@@ -127,6 +136,60 @@ class FinanceGeneral(BaseAgent):
         self.opportunities = leads
         return leads
 
+    def scan_markets(self):
+        """
+        Sentinel Method: Scan monitored assets for price changes and high-probability setups.
+        Called by the Queen's main loop or a background runner.
+        """
+        alerts = []
+        print(f"💰 {self.name} Sentinel is scanning markets...")
+        
+        # 1. Check Bitcoin
+        btc_price = MarketDataFetcher.get_crypto_price("bitcoin")
+        if btc_price:
+            alerts.extend(self._check_asset_alert("bitcoin", btc_price))
+
+        # 2. Check Forex (EUR/USD)
+        eur_usd = MarketDataFetcher.get_forex_rate("EUR", "USD")
+        if eur_usd:
+            alerts.extend(self._check_asset_alert("EUR", eur_usd))
+
+        # 3. Check Gold
+        gold_price = MarketDataFetcher.get_gold_price()
+        if gold_price:
+            alerts.extend(self._check_asset_alert("Gold", gold_price))
+
+        return alerts
+
+    def _check_asset_alert(self, asset_name, current_price):
+        """Internal logic to check triggers and run backtests."""
+        alerts = []
+        config = self.monitored_assets[asset_name]
+        last_price = config["last_price"]
+        
+        # Update price
+        self.monitored_assets[asset_name]["last_price"] = current_price
+        
+        if last_price == 0:
+            return []  # First run initialization
+
+        # Calculate change
+        change_pct = (current_price - last_price) / last_price
+        
+        # Condition 1: Price Movement > Threshold
+        if abs(change_pct) >= config["threshold"]:
+            direction = "surged" if change_pct > 0 else "dropped"
+            alerts.append(f"{asset_name} has {direction} by {change_pct*100:.2f}%. Current: {current_price}")
+            
+        # Condition 2: High Probability Setup (King's Decree: >90% Win Rate)
+        # We simulate a strategy check here
+        win_rate, verdict = StrategyBacktester.run_simulation(asset_name, current_price)
+        
+        if win_rate > 0.90:
+            alerts.append(f"🚨 PRIME SETUP detected on {asset_name}. Strategy Backtest indicates {win_rate*100:.1f}% Win Rate! Verdict: {verdict}")
+            
+        return alerts
+
     def analyze_market(self, topic: str):
         """
         Use the Researcher to analyze a specific market sector.
@@ -224,6 +287,9 @@ class FinanceGeneral(BaseAgent):
 Current Balance: ${self.current_wealth:,.2f}
 Active Strategies: {len(self.strategies)}
 Unexplored Leads: {len(self.ledger['potential_leads'])}
+
+Sentinel Status: {'Active' if self.sentinel_active else 'Standby'}
+Monitored Assets: {', '.join(self.monitored_assets.keys())}
 
 📊 Top Recommendations (King's Decree):
 1. **Crypto & Forex Trading** - High priority, market analysis ready

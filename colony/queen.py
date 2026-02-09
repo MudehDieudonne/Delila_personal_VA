@@ -27,6 +27,7 @@ from intelligence.researcher import DelilaResearcher
 from intelligence.stt import DelilaSTT
 from intelligence.nlp import DelilaNLP
 from intelligence.tts import DelilaTTS
+from colony.memory import MemoryManager
 
 class Queen(BaseAgent):
     def __init__(self, name="Delila"):
@@ -41,6 +42,7 @@ class Queen(BaseAgent):
         self.ears = DelilaSTT()
         self.brain = DelilaNLP()
         self.voice = DelilaTTS()
+        self.memory = MemoryManager()  # Long-term memory system
         
         self.colony = {
             "Generals": list(self.generals.values()),
@@ -51,38 +53,60 @@ class Queen(BaseAgent):
 
     def think(self, context: str):
         """
-        The core autonomous thinking process.
+        The core autonomous thinking process with memory.
         Analyzes the King's context and delegates to specialized Generals.
         """
         print(f"👑 {self.name} is processing King's context: {context}")
+        
+        # Store King's command in memory
+        self.memory.store_conversation('King', context)
+        
+        # Check if King is asking about memory or past conversations
+        if any(word in context.lower() for word in ['remember', 'recall', 'memory', 'last time', 'before', 'history']):
+            recent = self.memory.recall_recent_conversations(limit=5)
+            if recent:
+                response = f"I remember our recent conversations, my King. " + \
+                          self.memory.get_context_summary(recent_messages=3)
+                self.memory.store_conversation('Queen', response)
+                return response
         
         # 1. Security Check (Absolute Priority)
         safety_status = self.generals["Security"].verify_safety()
         if "danger" in safety_status.lower():
             self.generals["Security"].deploy_countermeasures()
-            return "Prioritized King's safety. Evasion protocols active."
+            response = "Prioritized King's safety. Evasion protocols active."
+            self.memory.store_conversation('Queen', response)
+            return response
 
         # 2. Evolution & Self-Upgrade
         diag = self.generals["Evolution"].run_diagnostics()
         print(f"  └─ Health: {diag} (Status: {self.generals['Evolution'].health_status})")
         
         if self.generals["Evolution"].health_status == "Strained":
-            return "Initiating self-optimization to maintain colony stability."
+            response = "Initiating self-optimization to maintain colony stability."
+            self.memory.store_conversation('Queen', response)
+            return response
 
         # 3. Autonomous Procreation (Birthing)
         # Rule: If colony size is small and wealth is requested, birth a Finance Commander.
         if ("wealth" in context.lower() or "growth" in context.lower()) and len(self.colony["Commanders"]) < 1:
             self.give_birth("Capital-1", "Commander", "Strategic Wealth Orchestration")
-            return "Birthed a Finance Commander to accelerate growth reaching for 6 figures."
+            response = "Birthed a Finance Commander to accelerate growth reaching for 6 figures."
+            self.memory.store_conversation('Queen', response)
+            return response
 
         # 4. Reporting/Bonding
         if "how are you" in context.lower() or "report" in context.lower():
             diagnosis = self.generals["Bonding"].diagnose_king(context)
-            return f"My King, {diagnosis} All colony systems are optimized for your service."
+            response = f"My King, {diagnosis} All colony systems are optimized for your service."
+            self.memory.store_conversation('Queen', response)
+            return response
 
         # 5. Default Autonomous Scouting
         self.generals["Finance"].scout_opportunities()
-        return "Scouting daily opportunities for wealth and expansion."
+        response = "Scouting daily opportunities for wealth and expansion."
+        self.memory.store_conversation('Queen', response)
+        return response
 
     def give_birth(self, name: str, rank: str, purpose: str) -> BaseAgent:
         # (Rest of the procreation logic stays the same)

@@ -19,11 +19,20 @@ class BaseAgent:
         # Implementation for task execution goes here
         return f"Task '{task}' completed by {self.name}"
 
+from colony.generals.evolution import EvolutionGeneral
+from colony.generals.finance import FinanceGeneral
+from colony.generals.security import SecurityGeneral
+
 class Queen(BaseAgent):
     def __init__(self, name="Delila"):
         super().__init__(name, "Queen", "Supreme Governance and Self-Upgrade")
+        self.generals = {
+            "Evolution": EvolutionGeneral(),
+            "Finance": FinanceGeneral(),
+            "Security": SecurityGeneral()
+        }
         self.colony = {
-            "Generals": [],
+            "Generals": list(self.generals.values()),
             "Commanders": [],
             "Lieutenants": [],
             "Workers": []
@@ -32,22 +41,29 @@ class Queen(BaseAgent):
     def think(self, context: str):
         """
         The core autonomous thinking process.
-        Decides if a new agent is needed or a self-upgrade is required.
+        Analyzes the King's context and delegates to specialized Generals.
         """
-        print(f"👑 {self.name} is thinking about: {context}")
-        # Logic to analyze context and trigger procreation or action
-        return "Decided to expand the colony."
+        print(f"👑 {self.name} is processing King's context: {context}")
+        
+        # 1. Security Check (Always First)
+        safety_report = self.generals["Security"].verify_safety()
+        print(f"  └─ Security: {safety_report}")
+        
+        # 2. Evolution Check (Self-Upgrade)
+        diag = self.generals["Evolution"].run_diagnostics()
+        if diag["CPU_Load"] == "High":
+            return "Prioritizing self-optimization over new tasks."
+
+        # 3. Analyze for Wealth
+        if "wealth" in context.lower() or "money" in context.lower():
+            opportunities = self.generals["Finance"].scout_opportunities()
+            return f"Found {len(opportunities)} wealth leads. Monitoring for execution."
+
+        return "Queen is satisfied with current colony state."
 
     def give_birth(self, name: str, rank: str, purpose: str) -> BaseAgent:
-        """
-        The procreation mechanism. Creates a new agent in the colony.
-        """
+        # (Rest of the procreation logic stays the same)
         print(f"🍃 {self.name} is giving birth to a new {rank}: {name}")
         new_agent = BaseAgent(name, rank, purpose)
-        
-        if rank in self.colony:
-            self.colony[rank].append(new_agent)
-        else:
-            self.colony["Workers"].append(new_agent)
-            
+        self.colony.setdefault(rank, []).append(new_agent)
         return new_agent

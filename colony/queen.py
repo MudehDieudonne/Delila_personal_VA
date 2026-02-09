@@ -44,6 +44,9 @@ class Queen(BaseAgent):
         self.voice = DelilaTTS()
         self.memory = MemoryManager()  # Long-term memory system
         
+        # Initialize Researcher with access to the Brain for synthesis
+        self.generals["Researcher"] = DelilaResearcher(llm_engine=self.brain)
+        
         self.colony = {
             "Generals": list(self.generals.values()),
             "Commanders": [],
@@ -69,6 +72,28 @@ class Queen(BaseAgent):
                           self.memory.get_context_summary(recent_messages=3)
                 self.memory.store_conversation('Queen', response)
                 return response
+        
+        # 0. Check for Research/Search Intent
+        # Use regex to find search commands more robustly
+        import re
+        search_pattern = r"(?i)\b(search for|search|research|find out about|look up|google)\b"
+        if re.search(search_pattern, context):
+            # Extract the topic by removing the command phrase
+            topic = re.sub(search_pattern, "", context).strip()
+            
+            if topic and len(topic) > 2:
+                response = f"I'm researching '{topic}' for you now, my King. This might take a moment..."
+                self.memory.store_conversation('Queen', response)
+                
+                # Perform deep research
+                research_summary = self.generals["Researcher"].deep_research(topic)
+                
+                # Store and return the result
+                final_response = f"{response}\n\n{research_summary}"
+                self.memory.store_conversation('Queen', final_response)
+                # Learn from the research
+                self.memory.learn(topic, research_summary, source="web_research")
+                return final_response
         
         # 1. Security Check (Absolute Priority)
         safety_status = self.generals["Security"].verify_safety()

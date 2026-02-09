@@ -27,7 +27,19 @@ def main():
         # 1. Wake Word Layer
         delila_ww.start_listening()
         
+        last_health_check = 0
+        health_check_interval = 30 # Check health every 30 seconds
+        
         while True:
+            # 0. Autonomous Self-Healing Check (Throttled)
+            if time.time() - last_health_check > health_check_interval:
+                health_report = queen.generals["Evolution"].monitor_health()
+                if "Healing Complete" in health_report:
+                    print(f"🧬 System Alert: {health_report}")
+                    # Update UI state if needed
+                    update_state({"thought": f"Evolutionary Adjustment: {health_report}"})
+                last_health_check = time.time()
+
             # Check for Voice Wake Word
             ww_detected = delila_ww.check_for_wake_word()
             

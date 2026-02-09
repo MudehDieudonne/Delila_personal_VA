@@ -48,11 +48,15 @@ class Queen(BaseAgent):
             security=self.generals["Security"]
         )
         
-        # 3. Initialize Evolution
-        self.generals["Evolution"] = EvolutionGeneral()
-        
-        # 4. Initialize Vision (Iris - The Eyes)
+        # 3. Initialize Vision (Iris - The Eyes)
         self.generals["Vision"] = VisionGeneral(brain=self.brain)
+
+        # 4. Initialize Evolution (Aurelia - The Hive's Immune System)
+        self.generals["Evolution"] = EvolutionGeneral(
+            vision_general=self.generals["Vision"],
+            brain=self.brain,
+            security=self.generals["Security"]
+        )
         
         # 5. Initialize Finance (integrated with researcher and stealth)
         self.generals["Finance"] = FinanceGeneral(

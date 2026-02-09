@@ -23,6 +23,10 @@ from colony.generals.evolution import EvolutionGeneral
 from colony.generals.finance import FinanceGeneral
 from colony.generals.security import SecurityGeneral
 from colony.generals.bonding import BondingGeneral
+from intelligence.researcher import DelilaResearcher
+from intelligence.stt import DelilaSTT
+from intelligence.nlp import DelilaNLP
+from intelligence.tts import DelilaTTS
 
 class Queen(BaseAgent):
     def __init__(self, name="Delila"):
@@ -31,8 +35,13 @@ class Queen(BaseAgent):
             "Evolution": EvolutionGeneral(),
             "Finance": FinanceGeneral(),
             "Security": SecurityGeneral(),
-            "Bonding": BondingGeneral()
+            "Bonding": BondingGeneral(),
+            "Researcher": DelilaResearcher()
         }
+        self.ears = DelilaSTT()
+        self.brain = DelilaNLP()
+        self.voice = DelilaTTS()
+        
         self.colony = {
             "Generals": list(self.generals.values()),
             "Commanders": [],

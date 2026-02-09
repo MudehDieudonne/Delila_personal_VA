@@ -9,12 +9,13 @@ class FinanceGeneral(BaseAgent):
     """
     
     
-    def __init__(self, name="Moneta", researcher=None, brain=None):
+    def __init__(self, name="Moneta", researcher=None, brain=None, security=None):
         super().__init__(name, "General", "Steady Wealth Generation (0 to 6+ Figures)")
         self.current_wealth = 0.0
         self.active_opportunities = []
         self.researcher = researcher
         self.brain = brain
+        self.security = security
         self.ledger = {
             "potential_leads": [],
             "active_ventures": [],
@@ -145,17 +146,17 @@ class FinanceGeneral(BaseAgent):
         print(f"💰 {self.name} Sentinel is scanning markets...")
         
         # 1. Check Bitcoin
-        btc_price = MarketDataFetcher.get_crypto_price("bitcoin")
+        btc_price = MarketDataFetcher.get_crypto_price("bitcoin", security=self.security)
         if btc_price:
             alerts.extend(self._check_asset_alert("bitcoin", btc_price))
 
         # 2. Check Forex (EUR/USD)
-        eur_usd = MarketDataFetcher.get_forex_rate("EUR", "USD")
+        eur_usd = MarketDataFetcher.get_forex_rate("EUR", "USD", security=self.security)
         if eur_usd:
             alerts.extend(self._check_asset_alert("EUR", eur_usd))
 
         # 3. Check Gold
-        gold_price = MarketDataFetcher.get_gold_price()
+        gold_price = MarketDataFetcher.get_gold_price(security=self.security)
         if gold_price:
             alerts.extend(self._check_asset_alert("Gold", gold_price))
 

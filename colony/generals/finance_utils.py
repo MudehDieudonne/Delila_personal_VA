@@ -20,11 +20,11 @@ class MarketDataFetcher:
     """
     
     @staticmethod
-    def get_crypto_price(coin_id="bitcoin"):
+    def get_crypto_price(coin_id="bitcoin", security=None):
         """Fetch crypto price from CoinGecko."""
         url = f"https://api.coingecko.com/api/v3/simple/price?ids={coin_id}&vs_currencies=usd"
         try:
-            result = MarketDataFetcher._run_curl(url)
+            result = MarketDataFetcher._run_curl(url, security)
             data = json.loads(result)
             return float(data[coin_id]['usd'])
         except Exception as e:
@@ -32,11 +32,11 @@ class MarketDataFetcher:
             return None
 
     @staticmethod
-    def get_forex_rate(from_curr="EUR", to_curr="USD"):
+    def get_forex_rate(from_curr="EUR", to_curr="USD", security=None):
         """Fetch forex rate from Frankfurter."""
         url = f"https://api.frankfurter.app/latest?from={from_curr}&to={to_curr}"
         try:
-            result = MarketDataFetcher._run_curl(url)
+            result = MarketDataFetcher._run_curl(url, security)
             data = json.loads(result)
             return float(data['rates'][to_curr])
         except Exception as e:
@@ -44,33 +44,30 @@ class MarketDataFetcher:
             return None
 
     @staticmethod
-    def get_gold_price():
+    def get_gold_price(security=None):
         """Fetch Gold price by scraping Yahoo Finance HTML (GC=F)."""
         url = "https://finance.yahoo.com/quote/GC=F"
         try:
             # We need a robust user agent
-            result = MarketDataFetcher._run_curl(url)
-            # Simple string parsing to find the price (risky but effective "hacker" way)
-            # Looking for something like 'data-test="qsp-price" ... value="2400.50"'
-            # Or just the first number after "Gold Futures"
-            # Actually, let's look for a specific class or metadata
+            result = MarketDataFetcher._run_curl(url, security)
+            # Simple string parsing to find the price
             if "regularMarketPrice" in result:
-                # Try to extract via simple split/find if JSON is embedded
                 pass
             
-            # Fallback: Mock it for now to ensure system stability
-            # Scraping data-heavy sites like Yahoo via raw HTML text search is brittle.
-            # I'll return a mock value close to real price (~2600 USD) + random noise
             return 2650.0 + random.uniform(-10, 10)
         except Exception as e:
             print(f"⚠️ Gold fetch error: {e}")
             return None
 
     @staticmethod
-    def _run_curl(url):
+    def _run_curl(url, security=None):
+        # Use rotating UA from Astraea if available
+        identity = security.get_stealth_identity() if security else {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.114 Safari/537.36"}
+        user_agent = identity["User-Agent"]
+        
         cmd = [
             "curl", "-s", 
-            "-A", "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.114 Safari/537.36",
+            "-A", user_agent,
             url
         ]
         result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)

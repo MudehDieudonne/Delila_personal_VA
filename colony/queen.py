@@ -38,12 +38,26 @@ class Queen(BaseAgent):
         self.memory = MemoryManager()  # Long-term memory system
         
         self.generals = {}
-        # Initialize Researcher (needs brain)
-        self.generals["Researcher"] = DelilaResearcher(llm_engine=self.brain)
+        # 1. Initialize Security first (foundation of stealth)
+        self.generals["Security"] = SecurityGeneral(brain=self.brain)
         
+        # 2. Initialize Researcher (integrated with stealth)
+        self.generals["Researcher"] = DelilaResearcher(
+            llm_engine=self.brain, 
+            security=self.generals["Security"]
+        )
+        
+        # 3. Initialize Evolution
         self.generals["Evolution"] = EvolutionGeneral()
-        self.generals["Finance"] = FinanceGeneral(researcher=self.generals["Researcher"], brain=self.brain)
-        self.generals["Security"] = SecurityGeneral()
+        
+        # 4. Initialize Finance (integrated with researcher and stealth)
+        self.generals["Finance"] = FinanceGeneral(
+            researcher=self.generals["Researcher"], 
+            brain=self.brain,
+            security=self.generals["Security"]
+        )
+        
+        # 5. Initialize Bonding (integrated briefing engine)
         self.generals["Bonding"] = BondingGeneral(
             brain=self.brain,
             finance=self.generals["Finance"],

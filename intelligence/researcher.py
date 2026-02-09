@@ -12,14 +12,19 @@ class DelilaResearcher:
     - Synthesizes answers using the LLM Brain
     """
     
-    def __init__(self, llm_engine=None):
+    def __init__(self, llm_engine=None, security=None):
         # self.ddgs = DDGS()  <-- Removed to avoid double init
         self.llm = llm_engine # Connection to Delila's brain for synthesis
+        self.security = security # Astraea (Security General)
         
     def search(self, query: str, max_results: int = 5) -> List[Dict]:
         """
         Perform a web search using direct CURL + BeautifulSoup to bypass environment issues.
         """
+        # Audit query for loyalty if security is available
+        if self.security:
+            query = self.security.loyalty_filter(query)
+            
         model_name = self.llm.model if self.llm else 'Delila'
         print(f"🌍 {model_name} is searching (via Curl) for: '{query}'")
         
@@ -40,8 +45,9 @@ class DelilaResearcher:
         encoded_query = urllib.parse.quote(query)
         url = f"https://html.duckduckgo.com/html?q={encoded_query}"
         
-        # User Agent is critical for DDG
-        user_agent = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.114 Safari/537.36"
+        # User Agent is critical for DDG. Use Astraea's rotating identities if available.
+        identity = self.security.get_stealth_identity() if self.security else {"User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.114 Safari/537.36"}
+        user_agent = identity["User-Agent"]
         
         cmd = ["curl", "-s", "-A", user_agent, url]
         
@@ -72,12 +78,12 @@ class DelilaResearcher:
                         "title": title,
                         "href": href,
                         "body": body
-                    })
+                     })
             except Exception:
                 continue
                 
         if results:
-            print(f"✅ Found {len(results)} results via Curl")
+            print(f"✅ Found {len(results)} results via Curl (Stealth: Active)")
         else:
             print(f"⚠️ Curl search returned 0 results (Parsing might need adjustment)")
             
@@ -85,6 +91,7 @@ class DelilaResearcher:
 
     def _google_fallback(self, query, max_results):
         print(f"⚠️ Switching to Google Search fallback for: '{query}'")
+        # Google search is less stealthy with standard libs, but better than nothing
         results = []
         try:
             from googlesearch import search
@@ -106,6 +113,10 @@ class DelilaResearcher:
         2. Extract content from top results
         3. Synthesize a summary using the LLM
         """
+        # Audit topic for loyalty if security is available
+        if self.security:
+             topic = self.security.loyalty_filter(topic)
+
         print(f"🕵️‍♀️ Initiating Deep Research on: {topic}")
         
         # Local imports to avoid conflict with DDGS
@@ -122,7 +133,11 @@ class DelilaResearcher:
         for result in search_results:
             try:
                 print(f"  📖 Reading: {result['title']}")
-                response = requests.get(result['href'], timeout=5)
+                # Use rotating UA for scraping too
+                identity = self.security.get_stealth_identity() if self.security else {"User-Agent": "Mozilla/5.0"}
+                headers = identity
+                
+                response = requests.get(result['href'], headers=headers, timeout=5)
                 soup = BeautifulSoup(response.content, 'html.parser')
                 
                 # Extract logic: paragraphs and headings

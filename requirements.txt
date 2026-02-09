@@ -2,4 +2,5 @@ pvporcupine
 pvrecorder
 openai-whisper
 python-dotenv
+psutil
 # MLC will be installed separately

@@ -19,21 +19,26 @@ def main():
         queen = Queen()
         
         while True:
+            # Periodic Bonding/Diagnostic (Simulated)
+            print(f"📡 {queen.name} is checking in...")
+            diag = queen.generals["Bonding"].diagnose_king("Monitoring King's focus.")
+            print(f"🩺 Diagnostic: {diag}")
+
             if delila_ww.listen():
                 # 2. Command Processing Layer
                 print(f"👂 {queen.name} is waiting for your command, King...")
-                # In a real scenario, we'd record audio and STT here.
-                # For now, we simulate a context for her thinking.
-                context = "The King has arisen me. Analyze current state and wealth opportunities."
+                # ... STT logic ...
+                context = "Analyze current state and wealth opportunities."
                 
                 decision = queen.think(context)
                 print(f"🧠 Queen's Decision: {decision}")
                 
-                # Placeholder for colony action
-                if "expand" in decision.lower():
-                    queen.give_birth("FinScout-1", "General", "Steady Wealth Generation (0 to 6 figures)")
+                # Daily Summary Example
+                if "summary" in context.lower():
+                    summary = queen.generals["Bonding"].generate_daily_summary()
+                    print(summary)
                 
-                time.sleep(2)
+                # ... rest of procreation logic ...
                 
     except Exception as e:
         print(f"💥 Fatal error: {e}")

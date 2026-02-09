@@ -3,4 +3,5 @@ pvrecorder
 openai-whisper
 python-dotenv
 psutil
+duckduckgo-search
 # MLC will be installed separately

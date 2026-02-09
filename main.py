@@ -9,9 +9,9 @@ load_dotenv()
 def main():
     print("🚀 Initializing Delil-VA: The Queen's Colony...")
     
-    access_key = os.getenv("PICOVOICE_ACCESS_KEY")
+    access_key = os.getenv("PICOVOICE_ACCESS_KEY") or os.getenv("PORCUPINE_ACCESS_KEY")
     if not access_key:
-        print("❌ Error: PICOVOICE_ACCESS_KEY must be set in .env")
+        print("❌ Error: PICOVOICE_ACCESS_KEY or PORCUPINE_ACCESS_KEY must be set in .env")
         return
 
     # 1. Wake Word Layer

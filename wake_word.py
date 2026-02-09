@@ -52,9 +52,9 @@ class DelilaWakeWord:
 
 if __name__ == "__main__":
     # Test stub
-    ACCESS_KEY = os.getenv("PICOVOICE_ACCESS_KEY")
+    ACCESS_KEY = os.getenv("PICOVOICE_ACCESS_KEY") or os.getenv("PORCUPINE_ACCESS_KEY")
     if not ACCESS_KEY:
-        print("⚠️  PICOVOICE_ACCESS_KEY not found in .env")
+        print("⚠️  PICOVOICE_ACCESS_KEY or PORCUPINE_ACCESS_KEY not found in .env")
     else:
         dww = DelilaWakeWord(ACCESS_KEY)
         try:

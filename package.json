@@ -1,0 +1,21 @@
+{
+  "name": "delil-va",
+  "version": "1.0.0",
+  "description": "Autonomous Agentic VA Colony - The Queen Delila",
+  "main": "main.py",
+  "scripts": {
+    "test": "echo \"No tests yet\" && exit 0",
+    "prepare": "husky"
+  },
+  "keywords": [
+    "voice-assistant",
+    "agentic",
+    "colony",
+    "financial-autonomy"
+  ],
+  "author": "The King",
+  "license": "MIT",
+  "devDependencies": {
+    "husky": "^9.0.0"
+  }
+}

@@ -1,0 +1,14 @@
+version: '3.8'
+
+services:
+  delila:
+    build: .
+    container_name: delil-va
+    volumes:
+      - .:/app
+    environment:
+      - PYTHONUNBUFFERED=1
+    devices:
+      - /dev/snd:/dev/snd
+    network_mode: "host"
+    restart: always

@@ -1,0 +1,8 @@
+.env
+audio_files/
+models/
+__pycache__/
+*.wav
+*.mp3
+.DS_Store
+venv/

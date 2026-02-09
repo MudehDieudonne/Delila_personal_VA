@@ -1,0 +1,5 @@
+pvporcupine
+pvrecorder
+openai-whisper
+python-dotenv
+# MLC will be installed separately

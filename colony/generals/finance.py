@@ -190,6 +190,62 @@ class FinanceGeneral(BaseAgent):
             
         return alerts
 
+    def study_strategy(self, topic: str):
+        """
+        Recursive Learning: Study a strategy from the web, synthesize rules, and backtest.
+        """
+        if not self.researcher or not self.brain:
+            return "I need my Research eyes and Strategic brain connected to study, my King."
+            
+        print(f"💰 {self.name} is studying the strategy: {topic}")
+        
+        # 1. Research phase
+        research_notes = self.researcher.deep_research(f"Trading strategy details for {topic}: entry rules, exit rules, and indicators used.")
+        
+        # 2. Synthesis phase (LLM)
+        prompt = f"""You are Moneta's Strategy Composer. 
+        Analyze these research notes: "{research_notes}"
+        
+        Convert this into a valid Python-evaluable JSON strategy.
+        Available Context Variables: price, sma_20, rsi_14
+        
+        Return ONLY a JSON block like this:
+        {{
+          "name": "Strategy Name",
+          "entry": "price < sma_20 * 0.99",
+          "exit": "price > sma_20 * 1.01",
+          "indicators": ["sma_20"]
+        }}
+        """
+        
+        try:
+            import json
+            response = self.brain._get_ollama_response(prompt)
+            # Find the first { and last } to extract JSON
+            start = response.find('{')
+            end = response.rfind('}') + 1
+            strategy_json = json.loads(response[start:end])
+            
+            # 3. Backtest phase
+            win_rate, report = StrategyBacktester.run_simulation(topic, 50000, strategy_json) # Asset price is arbitrary for mock history
+            
+            # 4. Final Verdict
+            verdict = "VIABLE" if win_rate > 0.85 else "REJECTED"
+            summary = f"""
+📚 Strategy Study: {strategy_json['name']}
+═══════════════════════════════════════
+Status: {verdict}
+Calculated Win Rate: {win_rate*100:.1f}%
+Details: {report}
+
+Moneta's Thought: {'I will add this to my active sentinel watch.' if verdict == 'VIABLE' else 'I do not recommend this strategy at this time.'}
+═══════════════════════════════════════
+"""
+            return summary
+            
+        except Exception as e:
+            return f"King, I studied {topic} but had trouble composing the mathematical rules: {e}"
+
     def analyze_market(self, topic: str):
         """
         Use the Researcher to analyze a specific market sector.

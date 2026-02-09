@@ -32,20 +32,20 @@ from colony.memory import MemoryManager
 class Queen(BaseAgent):
     def __init__(self, name="Delila"):
         super().__init__(name, "Queen", "Supreme Governance and Self-Upgrade")
-        self.generals = {
-            "Evolution": EvolutionGeneral(),
-            "Finance": FinanceGeneral(),
-            "Security": SecurityGeneral(),
-            "Bonding": BondingGeneral(),
-            "Researcher": DelilaResearcher()
-        }
         self.ears = DelilaSTT()
         self.brain = DelilaNLP()
         self.voice = DelilaTTS()
         self.memory = MemoryManager()  # Long-term memory system
         
-        # Initialize Researcher with access to the Brain for synthesis
+        self.generals = {}
+        # Initialize Researcher (needs brain)
         self.generals["Researcher"] = DelilaResearcher(llm_engine=self.brain)
+        
+        self.generals["Evolution"] = EvolutionGeneral()
+        self.generals["Finance"] = FinanceGeneral(researcher=self.generals["Researcher"], brain=self.brain)
+        self.generals["Security"] = SecurityGeneral()
+        self.generals["Bonding"] = BondingGeneral()
+        
         
         self.colony = {
             "Generals": list(self.generals.values()),

@@ -47,7 +47,7 @@ class DelilaResearcher:
         
         # Execute raw curl command
         # This bypasses python's http stack and any proxy/env vars attached to it
-        result = subprocess.run(cmd, capture_output=True, text=True, timeout=10)
+        result = subprocess.run(cmd, capture_output=True, text=True, timeout=30)
         
         if result.returncode != 0:
             raise Exception(f"Curl command failed: {result.stderr}")

@@ -7,10 +7,18 @@ class FinanceGeneral(BaseAgent):
     Target: Guide the King from $0 to 6+ figures.
     """
     
-    def __init__(self, name="Moneta"):
+    
+    def __init__(self, name="Moneta", researcher=None, brain=None):
         super().__init__(name, "General", "Steady Wealth Generation (0 to 6+ Figures)")
         self.current_wealth = 0.0
         self.active_opportunities = []
+        self.researcher = researcher
+        self.brain = brain
+        self.ledger = {
+            "potential_leads": [],
+            "active_ventures": [],
+            "completed_ventures": []
+        }
         
         # Income generation strategies with detailed methods
         self.strategies = {
@@ -108,7 +116,7 @@ class FinanceGeneral(BaseAgent):
         
         leads = []
         for key, strategy in self.strategies.items():
-            print(f"  🔍 Analyzing {strategy['name']}: {strategy['description']}")
+            # print(f"  🔍 Analyzing {strategy['name']}: {strategy['description']}")
             leads.append({
                 "category": key,
                 "name": strategy["name"],
@@ -118,6 +126,45 @@ class FinanceGeneral(BaseAgent):
         
         self.opportunities = leads
         return leads
+
+    def analyze_market(self, topic: str):
+        """
+        Use the Researcher to analyze a specific market sector.
+        """
+        if not self.researcher:
+            return "I don't have access to the Researcher yet, my King."
+            
+        print(f"💰 {self.name} is analyzing the market for: {topic}")
+        research_report = self.researcher.deep_research(f"current market trends and profitability for {topic}")
+        
+        # Store in ledger
+        self.ledger["potential_leads"].append({
+            "topic": topic,
+            "report_summary": research_report[:200] + "..."
+        })
+        
+        return research_report
+
+    def evaluate_gig(self, gig_description: str):
+        """
+        Use the Brain (LLM) to evaluate a specific gig or opportunity.
+        """
+        if not self.brain:
+             return "My strategic brain is not connected, my King."
+             
+        prompt = f"""You are Moneta, the Finance General.
+        Evaluate this income opportunity for the King: "{gig_description}"
+        
+        Assess:
+        1. Profit Potential (Low/Med/High)
+        2. Difficulty (Easy/Med/Hard)
+        3. Time Requirement (Quick/Long)
+        
+        Verdict: Should the King pursue this? (Yes/No/Maybe)
+        """
+        
+        evaluation = self.brain._get_ollama_response(prompt)
+        return evaluation
 
     def get_strategy_details(self, strategy_key):
         """Get detailed information about a specific income strategy."""
@@ -135,14 +182,25 @@ class FinanceGeneral(BaseAgent):
         return {key: self.strategies[key] for key in beginner_friendly}
 
     def get_high_income_recommendation(self):
-        """Recommend strategies with highest income potential."""
-        high_income = ["services", "automation", "content_creation", "digital_products"]
+        """Recommend strategies with highest income potential, prioritizing Trading and Freelancing."""
+        high_income = ["trading", "freelance", "content_creation"]
         return {key: self.strategies[key] for key in high_income}
 
     def prepare_execution_plan(self, strategy_key):
-        """Prepare a tactical execution plan for a specific strategy."""
+        """Prepare a tactical execution plan using the Brain."""
         if strategy_key in self.strategies:
             strategy = self.strategies[strategy_key]
+            
+            # If Brain is available, generate a custom plan
+            if self.brain:
+                prompt = f"""Create a step-by-step execution plan for the King to start making money with: {strategy['name']}.
+                Focus on {strategy['methods'][0]} and {strategy['methods'][1]}.
+                Keep it actionable and concise.
+                """
+                custom_plan = self.brain._get_ollama_response(prompt)
+                return custom_plan
+                
+            # Fallback to static plan
             return {
                 "strategy": strategy["name"],
                 "steps": [
@@ -156,7 +214,7 @@ class FinanceGeneral(BaseAgent):
                 "expected_timeline": "1-3 months to first income",
                 "potential": strategy["potential"]
             }
-        return {"error": "Strategy not found, my King."}
+        return "Strategy not found, my King."
 
     def report_to_king(self):
         """Generate a wealth report for the King."""
@@ -165,14 +223,14 @@ class FinanceGeneral(BaseAgent):
 ═══════════════════════════════════════
 Current Balance: ${self.current_wealth:,.2f}
 Active Strategies: {len(self.strategies)}
-Opportunities Scouted: {len(getattr(self, 'opportunities', []))}
+Unexplored Leads: {len(self.ledger['potential_leads'])}
 
-📊 Top Recommendations:
-1. AI Automation Services - High demand, premium pricing
-2. Freelance AI Work - Quick start, steady income
-3. Digital Products - Passive income potential
+📊 Top Recommendations (King's Decree):
+1. **Crypto & Forex Trading** - High priority, market analysis ready
+2. **Freelance AI Work** - Immediate cashflow
+3. Content Creation - Long term audience building
 
-Ready to dive deeper into any strategy, my King!
+Ready to analyze the charts or evaluate any token for you!
 ═══════════════════════════════════════
 """
         return summary

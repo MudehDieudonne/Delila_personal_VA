@@ -23,6 +23,7 @@ from colony.generals.evolution import EvolutionGeneral
 from colony.generals.finance import FinanceGeneral
 from colony.generals.security import SecurityGeneral
 from colony.generals.bonding import BondingGeneral
+from colony.generals.vision import VisionGeneral
 from intelligence.researcher import DelilaResearcher
 from intelligence.stt import DelilaSTT
 from intelligence.nlp import DelilaNLP
@@ -50,7 +51,10 @@ class Queen(BaseAgent):
         # 3. Initialize Evolution
         self.generals["Evolution"] = EvolutionGeneral()
         
-        # 4. Initialize Finance (integrated with researcher and stealth)
+        # 4. Initialize Vision (Iris - The Eyes)
+        self.generals["Vision"] = VisionGeneral(brain=self.brain)
+        
+        # 5. Initialize Finance (integrated with researcher and stealth)
         self.generals["Finance"] = FinanceGeneral(
             researcher=self.generals["Researcher"], 
             brain=self.brain,
@@ -113,6 +117,24 @@ class Queen(BaseAgent):
                 # Learn from the research
                 self.memory.learn(topic, research_summary, source="web_research")
                 return final_response
+        
+        # 1. Vision Check (Visual Perception)
+        vision_pattern = r"(?i)\b(see|look|watch|webcam|camera|screenshot|view|analyze image)\b"
+        if re.search(vision_pattern, context):
+            update_state({"thought": "Opening my eyes to see your world..."})
+            if "screenshot" in context.lower() or "screen" in context.lower():
+                image_path = self.generals["Vision"].capture_screen()
+            else:
+                image_path = self.generals["Vision"].capture_snapshot()
+            
+            if "❌" in image_path:
+                response = f"I tried to see, but my eyes failed me: {image_path}"
+            else:
+                description = self.generals["Vision"].analyze_image(image_path)
+                response = f"I've taken a look, my King. {description}"
+            
+            self.memory.store_conversation('Queen', response)
+            return response
         
         # 1. Security Check (Absolute Priority)
         safety_status = self.generals["Security"].verify_safety()

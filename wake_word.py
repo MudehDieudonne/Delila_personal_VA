@@ -45,6 +45,30 @@ class DelilaWakeWord:
             return True
         return False
 
+    def record_command(self, duration=5, output_path="command.wav"):
+        """
+        Record the King's command after wake word detection.
+        """
+        import wave
+        import struct
+        
+        print(f"🎤 Recording command for {duration} seconds...")
+        frames = []
+        start_time = time.time()
+        
+        while time.time() - start_time < duration:
+            frames.extend(self.recorder.read())
+            
+        # Write to WAV
+        with wave.open(output_path, 'wb') as wf:
+            wf.setnchannels(1)
+            wf.setsampwidth(2) # 16-bit
+            wf.setframerate(self.porcupine.sample_rate)
+            wf.writeframes(struct.pack("h" * len(frames), *frames))
+            
+        print(f"✅ Command saved to {output_path}")
+        return output_path
+
     def stop_listening(self):
         self.recorder.stop()
 

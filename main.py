@@ -41,9 +41,13 @@ def main():
                     print(f"📥 King sent a manual command: {user_text}")
                 else:
                     update_state({"status": "Listening", "thought": "Awaiting King's command..."})
-                    print(f"👂 {queen.name} is listening for your command...")
-                    # Simulate the King's voice command
-                    user_text = "Delila, research wealth generation."
+                    # 2. Sensing Layer: Record real audio
+                    audio_path = delila_ww.record_command(duration=5)
+                    
+                    # 3. Transcribe audio
+                    update_state({"status": "Transcribing", "thought": "Transcribing the King's words..."})
+                    user_text = queen.ears.transcribe(audio_path)
+                    print(f"📥 Transcribed Command: {user_text}")
                 
                 update_state({"last_command": user_text})
                 

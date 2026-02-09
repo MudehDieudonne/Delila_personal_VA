@@ -1,4 +1,5 @@
 import os
+import time
 from wake_word import DelilaWakeWord
 from colony.queen import Queen
 from dotenv import load_dotenv
@@ -25,20 +26,28 @@ def main():
             print(f"🩺 Diagnostic: {diag}")
 
             if delila_ww.listen():
-                # 2. Command Processing Layer
-                print(f"👂 {queen.name} is waiting for your command, King...")
-                # ... STT logic ...
-                context = "Analyze current state and wealth opportunities."
+                # 2. Sensing Layer (STT)
+                print(f"👂 {queen.name} is listening for your command...")
+                # Simulate the King's request (In production, Whisper would transcribe audio)
+                user_text = "Delila, research how to reach 6 figures starting from 0$ and report back."
                 
-                decision = queen.think(context)
+                # 3. Reasoning Layer (NLP)
+                intent, response_text = queen.brain.process_intent(user_text)
+                
+                # 4. Action Layer
+                if intent == "research":
+                    self_learning = queen.generals["Researcher"].research(user_text)
+                    response_text += f"\n{self_learning}"
+                
+                decision = queen.think(user_text)
                 print(f"🧠 Queen's Decision: {decision}")
                 
-                # Daily Summary Example
-                if "summary" in context.lower():
-                    summary = queen.generals["Bonding"].generate_daily_summary()
-                    print(summary)
+                # 5. Output Layer (TTS)
+                queen.voice.speak(response_text)
                 
-                # ... rest of procreation logic ...
+                # 6. Procreation Layer
+                if "birthed" in decision.lower() or "finance" in decision.lower():
+                     queen.give_birth("Capital-X", "Commander", "Aggressive Wealth Growth")
                 
     except Exception as e:
         print(f"💥 Fatal error: {e}")
@@ -47,5 +56,4 @@ def main():
             delila.cleanup()
 
 if __name__ == "__main__":
-    import time
     main()

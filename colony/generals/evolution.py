@@ -1,3 +1,4 @@
+import os
 from colony.queen import BaseAgent
 
 class EvolutionGeneral(BaseAgent):

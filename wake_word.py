@@ -29,22 +29,36 @@ class DelilaWakeWord:
             print(f"❌ Failed to initialize Porcupine: {e}")
             raise
 
-    def listen(self):
-        print("👑 Delila is listening... (Awaiting 'Arise Delila')")
+    def start_listening(self):
+        print("👑 Delila's ears are active... (Awaiting 'Arise Delila')")
         self.recorder.start()
-        
+
+    def check_for_wake_word(self):
+        """
+        Check a single frame for the wake word.
+        Returns True if detected.
+        """
+        pcm = self.recorder.read()
+        keyword_index = self.porcupine.process(pcm)
+        if keyword_index >= 0:
+            print("✨ 'Arise Delila' detected! How may I serve you, my King?")
+            return True
+        return False
+
+    def stop_listening(self):
+        self.recorder.stop()
+
+    def listen(self):
+        """Blocking version for testing"""
+        self.start_listening()
         try:
             while True:
-                pcm = self.recorder.read()
-                keyword_index = self.porcupine.process(pcm)
-                
-                if keyword_index >= 0:
-                    print("✨ 'Arise Delila' detected! How may I serve you, my King?")
+                if self.check_for_wake_word():
                     return True
         except KeyboardInterrupt:
             print("Stopping...")
         finally:
-            self.recorder.stop()
+            self.stop_listening()
 
     def cleanup(self):
         self.recorder.delete()

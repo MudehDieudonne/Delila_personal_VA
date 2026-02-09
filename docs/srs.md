@@ -51,6 +51,8 @@ This document specifies the software requirements for Delil-VA (Delila), an **Au
 - **FR-22**: The system MUST initiate regular interactions with the King to understand his needs and provide assistance.
 - **FR-23**: The system MUST share a "Daily Knowledge Summary" of what she has learned and accomplished.
 - **FR-24**: The system MUST provide diagnostic assistance for the King's tasks and well-being.
+- **FR-26**: The system MUST be capable of autonomous web research to acquire any requested or needed knowledge.
+- **FR-27**: Delila MUST be able to teach herself any new skill and integrate it into the colony's workflows.
 
 ## 3. Non-Functional Requirements
 

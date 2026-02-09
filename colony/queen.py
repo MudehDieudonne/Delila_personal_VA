@@ -44,7 +44,12 @@ class Queen(BaseAgent):
         self.generals["Evolution"] = EvolutionGeneral()
         self.generals["Finance"] = FinanceGeneral(researcher=self.generals["Researcher"], brain=self.brain)
         self.generals["Security"] = SecurityGeneral()
-        self.generals["Bonding"] = BondingGeneral()
+        self.generals["Bonding"] = BondingGeneral(
+            brain=self.brain,
+            finance=self.generals["Finance"],
+            researcher=self.generals["Researcher"],
+            evolution=self.generals["Evolution"]
+        )
         
         
         self.colony = {

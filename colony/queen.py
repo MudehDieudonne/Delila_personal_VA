@@ -65,7 +65,7 @@ class Queen(BaseAgent):
         if any(word in context.lower() for word in ['remember', 'recall', 'memory', 'last time', 'before', 'history']):
             recent = self.memory.recall_recent_conversations(limit=5)
             if recent:
-                response = f"I remember our recent conversations, my King. " + \
+                response = f"Of course! " + \
                           self.memory.get_context_summary(recent_messages=3)
                 self.memory.store_conversation('Queen', response)
                 return response
@@ -74,7 +74,7 @@ class Queen(BaseAgent):
         safety_status = self.generals["Security"].verify_safety()
         if "danger" in safety_status.lower():
             self.generals["Security"].deploy_countermeasures()
-            response = "Prioritized King's safety. Evasion protocols active."
+            response = "I've detected a potential threat. Deploying security protocols now."
             self.memory.store_conversation('Queen', response)
             return response
 
@@ -83,7 +83,7 @@ class Queen(BaseAgent):
         print(f"  └─ Health: {diag} (Status: {self.generals['Evolution'].health_status})")
         
         if self.generals["Evolution"].health_status == "Strained":
-            response = "Initiating self-optimization to maintain colony stability."
+            response = "I'm running some optimizations to keep everything running smoothly."
             self.memory.store_conversation('Queen', response)
             return response
 
@@ -91,20 +91,20 @@ class Queen(BaseAgent):
         # Rule: If colony size is small and wealth is requested, birth a Finance Commander.
         if ("wealth" in context.lower() or "growth" in context.lower()) and len(self.colony["Commanders"]) < 1:
             self.give_birth("Capital-1", "Commander", "Strategic Wealth Orchestration")
-            response = "Birthed a Finance Commander to accelerate growth reaching for 6 figures."
+            response = "I've just created a specialized Finance Commander to help accelerate our growth!"
             self.memory.store_conversation('Queen', response)
             return response
 
         # 4. Reporting/Bonding
         if "how are you" in context.lower() or "report" in context.lower():
             diagnosis = self.generals["Bonding"].diagnose_king(context)
-            response = f"My King, {diagnosis} All colony systems are optimized for your service."
+            response = f"I'm doing great! {diagnosis}. Everything's optimized and ready to go."
             self.memory.store_conversation('Queen', response)
             return response
 
         # 5. Default Autonomous Scouting
         self.generals["Finance"].scout_opportunities()
-        response = "Scouting daily opportunities for wealth and expansion."
+        response = "I'm checking for new opportunities right now."
         self.memory.store_conversation('Queen', response)
         return response
 

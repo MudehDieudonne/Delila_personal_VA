@@ -12,6 +12,7 @@ class EvolutionGeneral(BaseAgent):
         self.security = security
         self.healing_history = []
         self.error_log_path = "error.log" # Standard target
+        self.snapshot_cleanup_threshold_mb = 256
 
     def run_diagnostics(self):
         """
@@ -23,13 +24,15 @@ class EvolutionGeneral(BaseAgent):
             cpu_usage = psutil.cpu_percent(interval=1)
             mem = psutil.virtual_memory()
             
-            # Check Disk usage for snapshots/snapshots
+            # Home disk can be high for unrelated reasons; track it, but do not auto-heal on this alone.
             disk = psutil.disk_usage(os.path.expanduser("~"))
+            snapshot_mb = self._get_snapshot_usage_mb()
             
             diag_report = {
                 "CPU_Usage": cpu_usage,
                 "Memory_Used": mem.percent,
                 "Disk_Used": disk.percent,
+                "Snapshot_Usage_MB": snapshot_mb,
                 "Audio_Subsystem": "Active" if os.path.exists("/dev/snd") else "Missing",
                 "Colony_Size": 4 # Example static value
             }
@@ -52,11 +55,15 @@ class EvolutionGeneral(BaseAgent):
         Includes Log Auditing (Neural Coding).
         """
         diag = self.run_diagnostics()
-        print(f"📊 {self.name} Health Report: CPU {diag.get('CPU_Usage')}% | MEM {diag.get('Memory_Used')}% | Disk {diag.get('Disk_Used')}%")
+        print(
+            f"📊 {self.name} Health Report: CPU {diag.get('CPU_Usage')}% | "
+            f"MEM {diag.get('Memory_Used')}% | Disk {diag.get('Disk_Used')}% | "
+            f"Snapshots {diag.get('Snapshot_Usage_MB')}MB"
+        )
         
         issues = []
-        if diag.get("Disk_Used", 0) > 85: # Threshold for cleanup
-            issues.append("High disk usage detected in snapshot directory.")
+        if diag.get("Snapshot_Usage_MB", 0) > self.snapshot_cleanup_threshold_mb:
+            issues.append("High snapshot usage detected in vision directory.")
             
         if self.health_status == "Critical":
             issues.append("System resources are critically low.")
@@ -70,6 +77,18 @@ class EvolutionGeneral(BaseAgent):
             return self.perform_healing(issues)
         
         return "System health is optimal. No healing required."
+
+    def _get_snapshot_usage_mb(self):
+        if not self.vision or not os.path.exists(self.vision.snapshots_dir):
+            return 0
+        total_bytes = 0
+        for path in glob.glob(os.path.join(self.vision.snapshots_dir, "*")):
+            if os.path.isfile(path):
+                try:
+                    total_bytes += os.path.getsize(path)
+                except OSError:
+                    pass
+        return round(total_bytes / (1024 * 1024), 2)
 
     def audit_system_logs(self):
         """

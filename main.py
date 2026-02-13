@@ -43,6 +43,20 @@ def verify_king_identity(queen, audio_path):
 
     return True, "Identity verified."
 
+
+def choose_final_response(intent, decision, response_text):
+    """
+    Prefer action-oriented Queen decisions, but keep natural chat for general queries.
+    """
+    if not decision:
+        return response_text
+
+    default_decision = "I'm checking for new opportunities right now."
+    if intent == "general" and decision.strip() == default_decision:
+        return response_text
+
+    return decision
+
 def main():
     # 1. Start UI Status Server
     start_server_thread()
@@ -118,13 +132,13 @@ def main():
                 
                 # 3. Reasoning Layer (NLP)
                 update_state({"status": "Thinking", "thought": f"Analyzing intent: {user_text}"})
-                _, response_text = queen.brain.process_intent(user_text)
+                intent, response_text = queen.brain.process_intent(user_text)
                 
                 # 4. Action Layer
                 decision = queen.think(user_text)
                 print(f"🧠 Queen's Decision: {decision}")
                 update_state({"thought": decision})
-                final_response = decision if decision else response_text
+                final_response = choose_final_response(intent, decision, response_text)
                 
                 # 5. Output Layer (TTS)
                 update_state({"status": "Speaking", "last_response": final_response})

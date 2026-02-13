@@ -125,7 +125,6 @@ class Queen(BaseAgent):
         # 1. Vision Check (Visual Perception)
         vision_pattern = r"(?i)\b(see|look|watch|webcam|camera|screenshot|view|analyze image)\b"
         if re.search(vision_pattern, context):
-            update_state({"thought": "Opening my eyes to see your world..."})
             if "screenshot" in context.lower() or "screen" in context.lower():
                 image_path = self.generals["Vision"].capture_screen()
             else:
@@ -179,8 +178,14 @@ class Queen(BaseAgent):
         return response
 
     def give_birth(self, name: str, rank: str, purpose: str) -> BaseAgent:
-        # (Rest of the procreation logic stays the same)
         print(f"🍃 {self.name} is giving birth to a new {rank}: {name}")
         new_agent = BaseAgent(name, rank, purpose)
-        self.colony.setdefault(rank, []).append(new_agent)
+        rank_plural_map = {
+            "General": "Generals",
+            "Commander": "Commanders",
+            "Lieutenant": "Lieutenants",
+            "Worker": "Workers",
+        }
+        colony_key = rank_plural_map.get(rank, rank if rank.endswith("s") else f"{rank}s")
+        self.colony.setdefault(colony_key, []).append(new_agent)
         return new_agent

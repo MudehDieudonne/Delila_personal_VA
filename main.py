@@ -65,21 +65,17 @@ def main():
                 
                 # 3. Reasoning Layer (NLP)
                 update_state({"status": "Thinking", "thought": f"Analyzing intent: {user_text}"})
-                intent, response_text = queen.brain.process_intent(user_text)
+                _, response_text = queen.brain.process_intent(user_text)
                 
                 # 4. Action Layer
-                if intent == "research":
-                    update_state({"thought": "Diving into the web for knowledge synthesis..."})
-                    self_learning = queen.generals["Researcher"].research(user_text)
-                    response_text += f"\n{self_learning}"
-                
                 decision = queen.think(user_text)
                 print(f"🧠 Queen's Decision: {decision}")
                 update_state({"thought": decision})
+                final_response = decision if decision else response_text
                 
                 # 5. Output Layer (TTS)
-                update_state({"status": "Speaking", "last_response": response_text})
-                queen.voice.speak(response_text)
+                update_state({"status": "Speaking", "last_response": final_response})
+                queen.voice.speak(final_response)
                 
                 # 6. Procreation Layer
                 if "birthed" in decision.lower() or "finance" in decision.lower():
@@ -94,8 +90,8 @@ def main():
     except Exception as e:
         print(f"💥 Fatal error: {e}")
     finally:
-        if 'delila' in locals():
-            delila.cleanup()
+        if 'delila_ww' in locals():
+            delila_ww.cleanup()
 
 if __name__ == "__main__":
     main()

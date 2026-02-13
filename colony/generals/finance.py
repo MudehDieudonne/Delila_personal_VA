@@ -1,5 +1,6 @@
 from colony.queen import BaseAgent
 from colony.generals.finance_utils import MarketDataFetcher, StrategyBacktester
+from colony.generals.finance_engine import FinanceEngine
 
 class FinanceGeneral(BaseAgent):
     """
@@ -9,13 +10,15 @@ class FinanceGeneral(BaseAgent):
     """
     
     
-    def __init__(self, name="Moneta", researcher=None, brain=None, security=None):
+    def __init__(self, name="Moneta", researcher=None, brain=None, security=None, runtime=None):
         super().__init__(name, "General", "Steady Wealth Generation (0 to 6+ Figures)")
         self.current_wealth = 0.0
         self.active_opportunities = []
         self.researcher = researcher
         self.brain = brain
         self.security = security
+        self.runtime = runtime
+        self.engine = FinanceEngine(security=self.security, runtime=self.runtime)
         self.ledger = {
             "potential_leads": [],
             "active_ventures": [],
@@ -119,6 +122,15 @@ class FinanceGeneral(BaseAgent):
                 "potential": "$1,000 - $20,000/project"
             }
         }
+
+    def get_market_snapshot(self):
+        return self.engine.ingest_market_snapshot()
+
+    def simulate_trade_idea(self, asset_name, current_price, strategy_logic=None):
+        return self.engine.simulate_strategy(asset_name, current_price, strategy_logic)
+
+    def queue_trade_proposal(self, symbol, side, rationale):
+        return self.engine.propose_trade(symbol, side, rationale)
 
     def scout_opportunities(self):
         """Scout for wealth-generation opportunities across all strategies."""

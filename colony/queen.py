@@ -66,7 +66,8 @@ class Queen(BaseAgent):
         self.generals["Finance"] = FinanceGeneral(
             researcher=self.generals["Researcher"], 
             brain=self.brain,
-            security=self.generals["Security"]
+            security=self.generals["Security"],
+            runtime=self.runtime,
         )
         
         # 5. Initialize Bonding (integrated briefing engine)
@@ -172,6 +173,34 @@ class Queen(BaseAgent):
             else:
                 response = f"I denied task {queued.task_id} ({action}) due to policy restrictions."
 
+            self.memory.store_conversation('Queen', response)
+            return response
+
+        # 0.6 Finance Engine (read-only + approval-gated proposals)
+        if re.search(r"(?i)\bmarket snapshot\b", context):
+            snapshot = self.generals["Finance"].get_market_snapshot()
+            response = (
+                "Latest read-only market snapshot:\n"
+                f"BTCUSD={snapshot.get('BTCUSD')} | "
+                f"EURUSD={snapshot.get('EURUSD')} | "
+                f"XAUUSD_proxy={snapshot.get('XAUUSD_proxy')}"
+            )
+            self.memory.store_conversation('Queen', response)
+            return response
+
+        proposal_match = re.search(r"(?i)\bpropose trade\s+([a-zA-Z0-9_=-]+)\s+(buy|sell)\b", context)
+        if proposal_match:
+            symbol = proposal_match.group(1)
+            side = proposal_match.group(2)
+            queued = self.generals["Finance"].queue_trade_proposal(
+                symbol=symbol,
+                side=side,
+                rationale=context,
+            )
+            response = (
+                f"Trade proposal queued ({side.upper()} {symbol.upper()}) "
+                f"as task {queued.get('task_id')} and is awaiting your approval."
+            )
             self.memory.store_conversation('Queen', response)
             return response
         

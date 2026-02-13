@@ -118,6 +118,22 @@ journalctl --user -u delila-core.service -f
 journalctl --user -u delila-worker.service -f
 ```
 
+### 💹 Finance Engine (Safe Mode)
+
+Delila now supports read-only market ingestion and approval-gated trade proposals.
+
+Natural language examples:
+- `market snapshot`
+- `propose trade BTCUSD buy`
+- `approve task <task_id>`
+
+CLI test:
+
+```bash
+source venv/bin/activate
+python scripts/test_finance_engine.py
+```
+
 ## 📚 Documentation
 
 - [Project Goal](docs/goal.md)

@@ -1,0 +1,17 @@
+[Unit]
+Description=Delila Core Assistant
+After=network-online.target sound.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Rebase_projects starting_From js/voic-assist
+Environment=PYTHONUNBUFFERED=1
+Environment=DELILA_HOME=%h/.delila
+ExecStart=%h/Rebase_projects starting_From js/voic-assist/venv/bin/python %h/Rebase_projects starting_From js/voic-assist/main.py
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+
+[Install]
+WantedBy=default.target

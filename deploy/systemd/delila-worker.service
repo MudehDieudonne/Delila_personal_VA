@@ -1,0 +1,18 @@
+[Unit]
+Description=Delila Runtime Worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=%h/Rebase_projects starting_From js/voic-assist
+Environment=PYTHONUNBUFFERED=1
+Environment=DELILA_HOME=%h/.delila
+Environment=DELILA_WORKER_POLL_SECONDS=10
+ExecStart=%h/Rebase_projects starting_From js/voic-assist/venv/bin/python %h/Rebase_projects starting_From js/voic-assist/scripts/run_worker_loop.py
+Restart=always
+RestartSec=5
+TimeoutStopSec=15
+
+[Install]
+WantedBy=default.target

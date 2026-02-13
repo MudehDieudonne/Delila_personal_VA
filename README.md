@@ -101,6 +101,23 @@ python scripts/run_worker_once.py
 Approve a queued task from chat:
 - Say/type: `approve task <task_id>`
 
+### 🖥️ Auto-Start On Laptop Boot/Login (systemd)
+
+Install and enable user services:
+
+```bash
+./scripts/install_systemd_user_services.sh
+```
+
+Common service commands:
+
+```bash
+systemctl --user status delila-core.service
+systemctl --user status delila-worker.service
+journalctl --user -u delila-core.service -f
+journalctl --user -u delila-worker.service -f
+```
+
 ## 📚 Documentation
 
 - [Project Goal](docs/goal.md)

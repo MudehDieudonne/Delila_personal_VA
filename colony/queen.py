@@ -127,6 +127,18 @@ class Queen(BaseAgent):
                 return final_response
 
         # 0.5 Policy-Gated Operations
+        approval_match = re.search(r"(?i)\bapprove task\s+([a-zA-Z0-9_-]{6,})\b", context)
+        if approval_match:
+            task_id = approval_match.group(1)
+            approved = self.runtime.approve_task(task_id)
+            response = (
+                f"Task {task_id} approved. Execution worker can proceed."
+                if approved
+                else f"I could not approve task {task_id}. It may be missing or not awaiting approval."
+            )
+            self.memory.store_conversation('Queen', response)
+            return response
+
         operation_keywords = {
             "run command": "execute_shell",
             "install": "install_dependency",

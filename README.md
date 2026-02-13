@@ -89,6 +89,18 @@ python scripts/verify_king_identity.py --voice /path/to/test_voice.wav
 python scripts/verify_king_identity.py --face /path/to/test_face.jpg
 ```
 
+### ⚙️ Execute Approved Tasks (Worker)
+
+Run one worker cycle to execute the oldest approved runtime task:
+
+```bash
+source venv/bin/activate
+python scripts/run_worker_once.py
+```
+
+Approve a queued task from chat:
+- Say/type: `approve task <task_id>`
+
 ## 📚 Documentation
 
 - [Project Goal](docs/goal.md)

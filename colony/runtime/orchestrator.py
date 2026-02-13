@@ -53,10 +53,21 @@ class TaskOrchestrator:
                 requested_by TEXT NOT NULL,
                 risk_level TEXT,
                 reason TEXT,
-                created_at TEXT NOT NULL
+                result TEXT,
+                created_at TEXT NOT NULL,
+                updated_at TEXT NOT NULL
             )
             """
         )
+        # Lightweight migration for older schema.
+        for column, definition in [
+            ("result", "TEXT"),
+            ("updated_at", "TEXT"),
+        ]:
+            try:
+                cur.execute(f"ALTER TABLE tasks ADD COLUMN {column} {definition}")
+            except sqlite3.OperationalError:
+                pass
         conn.commit()
         conn.close()
 
@@ -70,7 +81,7 @@ class TaskOrchestrator:
         else:
             task.status = TaskStatus.DENIED
 
-        self._persist(task, decision.risk_level, decision.reason)
+        self._persist(task, decision.risk_level, decision.reason, result="")
         task.metadata["risk_level"] = decision.risk_level
         task.metadata["policy_reason"] = decision.reason
         return task
@@ -80,7 +91,7 @@ class TaskOrchestrator:
         cur = conn.cursor()
         cur.execute(
             """
-            SELECT task_id, action, payload, status, requested_by, risk_level, reason, created_at
+            SELECT task_id, action, payload, status, requested_by, risk_level, reason, result, created_at, updated_at
             FROM tasks
             ORDER BY created_at DESC
             LIMIT ?
@@ -98,18 +109,85 @@ class TaskOrchestrator:
                 "requested_by": row[4],
                 "risk_level": row[5],
                 "reason": row[6],
-                "created_at": row[7],
+                "result": row[7],
+                "created_at": row[8],
+                "updated_at": row[9],
             }
             for row in rows
         ]
 
-    def _persist(self, task: TaskRequest, risk_level: str, reason: str):
+    def approve_task(self, task_id: str) -> bool:
         conn = sqlite3.connect(str(self.db_path))
         cur = conn.cursor()
         cur.execute(
             """
-            INSERT OR REPLACE INTO tasks(task_id, action, payload, status, requested_by, risk_level, reason, created_at)
-            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            UPDATE tasks
+            SET status = ?, reason = ?, updated_at = datetime('now')
+            WHERE task_id = ? AND status = ?
+            """,
+            (
+                TaskStatus.APPROVED.value,
+                "Action approved by King.",
+                task_id,
+                TaskStatus.WAITING_APPROVAL.value,
+            ),
+        )
+        changed = cur.rowcount > 0
+        conn.commit()
+        conn.close()
+        return changed
+
+    def get_next_approved_task(self):
+        conn = sqlite3.connect(str(self.db_path))
+        cur = conn.cursor()
+        cur.execute(
+            """
+            SELECT task_id, action, payload, status, requested_by, risk_level, reason, result, created_at, updated_at
+            FROM tasks
+            WHERE status = ?
+            ORDER BY created_at ASC
+            LIMIT 1
+            """,
+            (TaskStatus.APPROVED.value,),
+        )
+        row = cur.fetchone()
+        conn.close()
+        if not row:
+            return None
+        return {
+            "task_id": row[0],
+            "action": row[1],
+            "payload": row[2],
+            "status": row[3],
+            "requested_by": row[4],
+            "risk_level": row[5],
+            "reason": row[6],
+            "result": row[7],
+            "created_at": row[8],
+            "updated_at": row[9],
+        }
+
+    def update_task_status(self, task_id: str, status: TaskStatus, result: str):
+        conn = sqlite3.connect(str(self.db_path))
+        cur = conn.cursor()
+        cur.execute(
+            """
+            UPDATE tasks
+            SET status = ?, result = ?, updated_at = datetime('now')
+            WHERE task_id = ?
+            """,
+            (status.value, result, task_id),
+        )
+        conn.commit()
+        conn.close()
+
+    def _persist(self, task: TaskRequest, risk_level: str, reason: str, result: str):
+        conn = sqlite3.connect(str(self.db_path))
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO tasks(task_id, action, payload, status, requested_by, risk_level, reason, result, created_at, updated_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, datetime('now'))
             """,
             (
                 task.task_id,
@@ -119,6 +197,7 @@ class TaskOrchestrator:
                 task.requested_by,
                 risk_level,
                 reason,
+                result,
                 task.created_at,
             ),
         )

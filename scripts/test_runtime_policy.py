@@ -5,7 +5,7 @@ import sys
 
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
-from colony.runtime import TaskOrchestrator, TaskRequest
+from colony.runtime import ControlledWorker, TaskOrchestrator, TaskRequest
 
 
 def main():
@@ -29,6 +29,10 @@ def main():
     print("\n=== Recent Tasks ===")
     for task in runtime.list_recent(limit=5):
         print(task)
+
+    print("\n=== Worker Execution ===")
+    worker = ControlledWorker(runtime)
+    print(worker.run_once())
 
 
 if __name__ == "__main__":

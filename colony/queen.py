@@ -29,6 +29,7 @@ from intelligence.stt import DelilaSTT
 from intelligence.nlp import DelilaNLP
 from intelligence.tts import DelilaTTS
 from colony.memory import MemoryManager
+from colony.runtime import TaskOrchestrator, TaskRequest
 
 class Queen(BaseAgent):
     def __init__(self, name="Delila"):
@@ -37,6 +38,7 @@ class Queen(BaseAgent):
         self.brain = DelilaNLP()
         self.voice = DelilaTTS()
         self.memory = MemoryManager()  # Long-term memory system
+        self.runtime = TaskOrchestrator()
         
         self.generals = {}
         # 1. Initialize Security first (foundation of stealth)
@@ -121,6 +123,43 @@ class Queen(BaseAgent):
                 # Learn from the research
                 self.memory.learn(topic, research_summary, source="web_research")
                 return final_response
+
+        # 0.5 Policy-Gated Operations
+        operation_keywords = {
+            "run command": "execute_shell",
+            "install": "install_dependency",
+            "edit file": "modify_files",
+            "post": "web_post",
+            "send email": "send_email",
+            "buy": "financial_trade",
+            "sell": "financial_trade",
+            "trade": "financial_trade",
+        }
+        action = None
+        lowered = context.lower()
+        for key, candidate in operation_keywords.items():
+            if key in lowered:
+                action = candidate
+                break
+
+        if action:
+            approved = "approved by king" in lowered or "i approve" in lowered
+            task = TaskRequest(action=action, payload=context)
+            queued = self.runtime.submit(task, approved=approved)
+            if queued.status.value == "approved":
+                response = (
+                    f"I queued task {queued.task_id} ({action}) with approval confirmed. "
+                    "Execution worker can proceed."
+                )
+            elif queued.status.value == "waiting_approval":
+                response = (
+                    f"I queued task {queued.task_id} ({action}) but it requires your explicit approval."
+                )
+            else:
+                response = f"I denied task {queued.task_id} ({action}) due to policy restrictions."
+
+            self.memory.store_conversation('Queen', response)
+            return response
         
         # 1. Vision Check (Visual Perception)
         vision_pattern = r"(?i)\b(see|look|watch|webcam|camera|screenshot|view|analyze image)\b"

@@ -1,0 +1,126 @@
+import sqlite3
+import os
+from pathlib import Path
+from typing import List
+
+from .policy import ActionPolicy
+from .task_models import TaskRequest, TaskStatus
+
+
+class TaskOrchestrator:
+    """
+    Durable task queue skeleton.
+    Persists task lifecycle for traceability and future worker execution.
+    """
+
+    def __init__(self, db_path: str = None):
+        if db_path is None:
+            db_path = self._default_db_path()
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        self.policy = ActionPolicy()
+        self._init_db()
+
+    def _default_db_path(self) -> Path:
+        """
+        Prefer DELILA_HOME if provided; otherwise use ~/.delila.
+        If those are not writable, fall back to workspace-local .delila.
+        """
+        env_home = os.environ.get("DELILA_HOME")
+        if env_home:
+            env_home = Path(env_home).expanduser()
+            return env_home / "runtime" / "tasks.db"
+
+        home_path = Path.home() / ".delila" / "runtime" / "tasks.db"
+        try:
+            home_path.parent.mkdir(parents=True, exist_ok=True)
+            return home_path
+        except Exception:
+            local_path = Path.cwd() / ".delila" / "runtime" / "tasks.db"
+            local_path.parent.mkdir(parents=True, exist_ok=True)
+            return local_path
+
+    def _init_db(self):
+        conn = sqlite3.connect(str(self.db_path))
+        cur = conn.cursor()
+        cur.execute(
+            """
+            CREATE TABLE IF NOT EXISTS tasks (
+                task_id TEXT PRIMARY KEY,
+                action TEXT NOT NULL,
+                payload TEXT NOT NULL,
+                status TEXT NOT NULL,
+                requested_by TEXT NOT NULL,
+                risk_level TEXT,
+                reason TEXT,
+                created_at TEXT NOT NULL
+            )
+            """
+        )
+        conn.commit()
+        conn.close()
+
+    def submit(self, task: TaskRequest, approved: bool = False) -> TaskRequest:
+        decision = self.policy.evaluate(task.action, approved=approved)
+
+        if decision.allowed:
+            task.status = TaskStatus.APPROVED
+        elif decision.needs_approval:
+            task.status = TaskStatus.WAITING_APPROVAL
+        else:
+            task.status = TaskStatus.DENIED
+
+        self._persist(task, decision.risk_level, decision.reason)
+        task.metadata["risk_level"] = decision.risk_level
+        task.metadata["policy_reason"] = decision.reason
+        return task
+
+    def list_recent(self, limit: int = 20) -> List[dict]:
+        conn = sqlite3.connect(str(self.db_path))
+        cur = conn.cursor()
+        cur.execute(
+            """
+            SELECT task_id, action, payload, status, requested_by, risk_level, reason, created_at
+            FROM tasks
+            ORDER BY created_at DESC
+            LIMIT ?
+            """,
+            (limit,),
+        )
+        rows = cur.fetchall()
+        conn.close()
+        return [
+            {
+                "task_id": row[0],
+                "action": row[1],
+                "payload": row[2],
+                "status": row[3],
+                "requested_by": row[4],
+                "risk_level": row[5],
+                "reason": row[6],
+                "created_at": row[7],
+            }
+            for row in rows
+        ]
+
+    def _persist(self, task: TaskRequest, risk_level: str, reason: str):
+        conn = sqlite3.connect(str(self.db_path))
+        cur = conn.cursor()
+        cur.execute(
+            """
+            INSERT OR REPLACE INTO tasks(task_id, action, payload, status, requested_by, risk_level, reason, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """,
+            (
+                task.task_id,
+                task.action,
+                task.payload,
+                task.status.value,
+                task.requested_by,
+                risk_level,
+                reason,
+                task.created_at,
+            ),
+        )
+        conn.commit()
+        conn.close()

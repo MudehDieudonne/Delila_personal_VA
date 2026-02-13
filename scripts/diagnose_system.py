@@ -73,10 +73,25 @@ def check_filesystem():
         return False, f"Cannot create/read required directories under {base}: {exc}"
 
 
+def check_identity_profiles():
+    identity_home = os.environ.get("DELILA_HOME")
+    if identity_home:
+        base = Path(identity_home).expanduser() / "identity"
+    else:
+        base = Path.home() / ".delila" / "identity"
+
+    voice_profile = base / "voice_profile.json"
+    face_profile = base / "face_profile.json"
+    if voice_profile.exists() or face_profile.exists():
+        return True, f"Identity profile found at {base}"
+    return False, f"No identity profile enrolled at {base}"
+
+
 def run():
     checks = [
         ("Env", check_env),
         ("Filesystem", check_filesystem),
+        ("Identity", check_identity_profiles),
         ("Ollama", check_ollama),
         ("Import whisper", lambda: check_import("whisper")),
         ("Import requests", lambda: check_import("requests")),

@@ -55,6 +55,29 @@ def main():
                     update_state({"status": "Listening", "thought": "Awaiting King's command..."})
                     # 2. Sensing Layer: Record real audio
                     audio_path = delila_ww.record_command(duration=5)
+
+                    # Identity Gate: verify voice against enrolled King profile when available
+                    if queen.identity.voice_profile_path.exists():
+                        voice_decision = queen.identity.verify_voice(audio_path)
+                        if not voice_decision.verified:
+                            denial = (
+                                "Identity verification failed. Command denied until the King is verified."
+                            )
+                            print(
+                                f"🛑 Voice verification failed (score={voice_decision.score:.3f}, "
+                                f"threshold={voice_decision.threshold:.3f})"
+                            )
+                            update_state(
+                                {
+                                    "status": "Denied",
+                                    "thought": voice_decision.reason,
+                                    "last_response": denial,
+                                }
+                            )
+                            queen.voice.speak(denial)
+                            time.sleep(1)
+                            delila_ww.start_listening()
+                            continue
                     
                     # 3. Transcribe audio
                     update_state({"status": "Transcribing", "thought": "Transcribing the King's words..."})

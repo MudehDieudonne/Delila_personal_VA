@@ -30,6 +30,7 @@ from intelligence.nlp import DelilaNLP
 from intelligence.tts import DelilaTTS
 from colony.memory import MemoryManager
 from colony.runtime import TaskOrchestrator, TaskRequest
+from colony.identity import IdentityManager
 
 class Queen(BaseAgent):
     def __init__(self, name="Delila"):
@@ -39,6 +40,7 @@ class Queen(BaseAgent):
         self.voice = DelilaTTS()
         self.memory = MemoryManager()  # Long-term memory system
         self.runtime = TaskOrchestrator()
+        self.identity = IdentityManager()
         
         self.generals = {}
         # 1. Initialize Security first (foundation of stealth)

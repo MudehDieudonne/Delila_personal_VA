@@ -72,6 +72,23 @@ source venv/bin/activate
 python scripts/diagnose_system.py
 ```
 
+### 🔐 Enroll Identity (King)
+
+Enroll your voice and/or face profile for local verification:
+
+```bash
+source venv/bin/activate
+python scripts/enroll_king_identity.py --voice /path/to/king_voice.wav
+python scripts/enroll_king_identity.py --face /path/to/king_face.jpg
+```
+
+Verify a sample:
+
+```bash
+python scripts/verify_king_identity.py --voice /path/to/test_voice.wav
+python scripts/verify_king_identity.py --face /path/to/test_face.jpg
+```
+
 ## 📚 Documentation
 
 - [Project Goal](docs/goal.md)

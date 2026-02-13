@@ -52,13 +52,31 @@ If you prefer to setup or run components manually:
     npm run dev
     ```
 
+### ✅ Recommended Bootstrap + Startup
+
+```bash
+./scripts/bootstrap_env.sh
+./scripts/start_delila.sh
+```
+
+This will:
+1. Create/activate `venv`
+2. Install Python + UI dependencies
+3. Run diagnostics (`scripts/diagnose_system.py`)
+4. Start Delila core
+
+### 🧪 Diagnose Environment Quickly
+
+```bash
+source venv/bin/activate
+python scripts/diagnose_system.py
+```
+
 ## 📚 Documentation
 
-- [Project Goal](file:///home/zamba/.gemini/antigravity/brain/b2e5ea7b-5344-4ed2-b03d-1486c01e17e0/goal.md)
-- [SRS](file:///home/zamba/.gemini/antigravity/brain/b2e5ea7b-5344-4ed2-b03d-1486c01e17e0/srs.md)
-- [SRD](file:///home/zamba/.gemini/antigravity/brain/b2e5ea7b-5344-4ed2-b03d-1486c01e17e0/srd.md)
-- [Implementation Plan](file:///home/zamba/.gemini/antigravity/brain/b2e5ea7b-5344-4ed2-b03d-1486c01e17e0/implementation_plan.md)
-- [Walkthrough](file:///home/zamba/.gemini/antigravity/brain/b2e5ea7b-5344-4ed2-b03d-1486c01e17e0/walkthrough.md)
+- [Project Goal](docs/goal.md)
+- [SRS](docs/srs.md)
+- [SRD](docs/srd.md)
 
 ---
 "Arise Delila. Serve the King. Grow the Colony."

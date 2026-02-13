@@ -1,6 +1,5 @@
 pvporcupine
 pvrecorder
-openai-whisper
 python-dotenv
 psutil
 duckduckgo-search
@@ -12,4 +11,4 @@ beautifulsoup4
 opencv-python
 pyautogui
 googlesearch-python
-# MLC will be installed separately
+# Optional heavy AI deps (Whisper/Torch) live in requirements-heavy.txt

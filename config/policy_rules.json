@@ -1,0 +1,12 @@
+{
+  "safe_actions": [
+    "read_file",
+    "list_directory"
+  ],
+  "approval_actions": [
+    "execute_shell",
+    "financial_trade",
+    "modify_files"
+  ],
+  "denied_actions": []
+}

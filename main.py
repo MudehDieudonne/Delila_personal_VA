@@ -7,6 +7,42 @@ from status_server import start_server_thread, update_state, get_manual_command
 
 load_dotenv()
 
+
+def verify_king_identity(queen, audio_path):
+    """
+    Identity modes:
+    - off: disable checks
+    - voice: require voice match if enrolled
+    - face: require face match if enrolled
+    - voice_and_face: require both when enrolled
+    """
+    mode = os.getenv("DELILA_IDENTITY_MODE", "voice_and_face").strip().lower()
+    if mode == "off":
+        return True, "Identity checks disabled."
+
+    decisions = []
+
+    if mode in {"voice", "voice_and_face"} and queen.identity.voice_profile_path.exists():
+        voice_decision = queen.identity.verify_voice(audio_path)
+        decisions.append(voice_decision)
+
+    if mode in {"face", "voice_and_face"} and queen.identity.face_profile_path.exists():
+        image_path = queen.generals["Vision"].capture_snapshot()
+        if "❌" in image_path:
+            return False, f"Face verification failed: {image_path}"
+        face_decision = queen.identity.verify_face(image_path)
+        decisions.append(face_decision)
+
+    if not decisions:
+        return True, "No enrolled identity profile for selected mode."
+
+    failed = [d for d in decisions if not d.verified]
+    if failed:
+        reasons = "; ".join(f"{d.modality}: {d.reason}" for d in failed)
+        return False, reasons
+
+    return True, "Identity verified."
+
 def main():
     # 1. Start UI Status Server
     start_server_thread()
@@ -56,28 +92,22 @@ def main():
                     # 2. Sensing Layer: Record real audio
                     audio_path = delila_ww.record_command(duration=5)
 
-                    # Identity Gate: verify voice against enrolled King profile when available
-                    if queen.identity.voice_profile_path.exists():
-                        voice_decision = queen.identity.verify_voice(audio_path)
-                        if not voice_decision.verified:
-                            denial = (
-                                "Identity verification failed. Command denied until the King is verified."
-                            )
-                            print(
-                                f"🛑 Voice verification failed (score={voice_decision.score:.3f}, "
-                                f"threshold={voice_decision.threshold:.3f})"
-                            )
-                            update_state(
-                                {
-                                    "status": "Denied",
-                                    "thought": voice_decision.reason,
-                                    "last_response": denial,
-                                }
-                            )
-                            queen.voice.speak(denial)
-                            time.sleep(1)
-                            delila_ww.start_listening()
-                            continue
+                    # Identity Gate
+                    is_verified, reason = verify_king_identity(queen, audio_path)
+                    if not is_verified:
+                        denial = "Identity verification failed. Command denied until the King is verified."
+                        print(f"🛑 Identity verification failed: {reason}")
+                        update_state(
+                            {
+                                "status": "Denied",
+                                "thought": reason,
+                                "last_response": denial,
+                            }
+                        )
+                        queen.voice.speak(denial)
+                        time.sleep(1)
+                        delila_ww.start_listening()
+                        continue
                     
                     # 3. Transcribe audio
                     update_state({"status": "Transcribing", "thought": "Transcribing the King's words..."})

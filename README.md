@@ -89,6 +89,12 @@ python scripts/verify_king_identity.py --voice /path/to/test_voice.wav
 python scripts/verify_king_identity.py --face /path/to/test_face.jpg
 ```
 
+Identity mode is configurable with `DELILA_IDENTITY_MODE`:
+- `off`
+- `voice`
+- `face`
+- `voice_and_face` (default)
+
 ### ⚙️ Execute Approved Tasks (Worker)
 
 Run one worker cycle to execute the oldest approved runtime task:
@@ -100,6 +106,14 @@ python scripts/run_worker_once.py
 
 Approve a queued task from chat:
 - Say/type: `approve task <task_id>`
+
+Read-only worker actions:
+- `read file <relative/path>`
+- `list directory <relative/path>`
+
+Policy tuning:
+- Edit `config/policy_rules.json` to add owner-approved safe/approval actions.
+- Immutable deny actions remain enforced in code (`delete_system_files`, `exfiltrate_data`, `credential_dump`).
 
 ### 🖥️ Auto-Start On Laptop Boot/Login (systemd)
 

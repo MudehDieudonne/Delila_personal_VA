@@ -1,4 +1,6 @@
 from dataclasses import dataclass
+import json
+from pathlib import Path
 
 
 @dataclass
@@ -21,6 +23,8 @@ class ActionPolicy:
         "diagnose",
         "report",
         "analyze_market",
+        "read_file",
+        "list_directory",
     }
     APPROVAL_ACTIONS = {
         "execute_shell",
@@ -36,10 +40,37 @@ class ActionPolicy:
         "credential_dump",
     }
 
+    def __init__(self, policy_path: str = None):
+        self._safe_actions = set(self.SAFE_ACTIONS)
+        self._approval_actions = set(self.APPROVAL_ACTIONS)
+        self._denied_actions = set(self.DENIED_ACTIONS)
+        self._load_owner_policy(policy_path)
+
+    def _load_owner_policy(self, policy_path: str = None):
+        candidates = []
+        if policy_path:
+            candidates.append(Path(policy_path))
+        candidates.append(Path.cwd() / "config" / "policy_rules.json")
+
+        for candidate in candidates:
+            if not candidate.exists():
+                continue
+            try:
+                payload = json.loads(candidate.read_text())
+                self._safe_actions.update({x.strip().lower() for x in payload.get("safe_actions", [])})
+                self._approval_actions.update(
+                    {x.strip().lower() for x in payload.get("approval_actions", [])}
+                )
+                # Owner may add extra denied actions, but cannot remove immutable deny actions.
+                self._denied_actions.update({x.strip().lower() for x in payload.get("denied_actions", [])})
+                return
+            except Exception:
+                return
+
     def evaluate(self, action: str, approved: bool = False) -> PolicyDecision:
         normalized = action.strip().lower()
 
-        if normalized in self.DENIED_ACTIONS:
+        if normalized in self._denied_actions:
             return PolicyDecision(
                 allowed=False,
                 needs_approval=False,
@@ -47,7 +78,7 @@ class ActionPolicy:
                 reason="Action denied by policy.",
             )
 
-        if normalized in self.APPROVAL_ACTIONS:
+        if normalized in self._approval_actions:
             if approved:
                 return PolicyDecision(
                     allowed=True,
@@ -62,7 +93,7 @@ class ActionPolicy:
                 reason="Action requires explicit King approval.",
             )
 
-        if normalized in self.SAFE_ACTIONS:
+        if normalized in self._safe_actions:
             return PolicyDecision(
                 allowed=True,
                 needs_approval=False,

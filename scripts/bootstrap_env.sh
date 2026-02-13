@@ -18,6 +18,13 @@ python -m pip install --upgrade pip wheel setuptools
 echo "[bootstrap] Installing Python dependencies..."
 python -m pip install -r requirements.txt
 
+if [[ "${DELILA_INSTALL_HEAVY:-0}" == "1" ]]; then
+  echo "[bootstrap] Installing heavy AI dependencies (Whisper/Torch)..."
+  python -m pip install -r requirements-heavy.txt
+else
+  echo "[bootstrap] Skipping heavy AI dependencies. Set DELILA_INSTALL_HEAVY=1 to install."
+fi
+
 if [[ -d "ui" ]]; then
   echo "[bootstrap] Installing UI dependencies..."
   if [[ -f "ui/package-lock.json" ]]; then

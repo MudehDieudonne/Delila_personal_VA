@@ -1,0 +1,52 @@
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;700;900&display=swap');
+@import "tailwindcss";
+
+:root {
+  --colony-obsidian: #0a0a0a;
+  --colony-amber: #fbbf24;
+  --colony-gold: #d97706;
+  --colony-crimson: #dc2626;
+  --colony-bone: #fafaf9;
+
+  --gradient-honey: linear-gradient(135deg, #fbbf24 0%, #d97706 100%);
+  --gradient-obsidian: linear-gradient(180deg, #171717 0%, #0a0a0a 100%);
+  --glow-amber: rgba(251, 191, 36, 0.4);
+  --glow-crimson: rgba(220, 38, 38, 0.4);
+}
+
+body {
+  margin: 0;
+  background-color: var(--colony-obsidian);
+  color: var(--colony-bone);
+  font-family: 'Outfit', sans-serif;
+  overflow-x: hidden;
+}
+
+.glow-text-amber {
+  text-shadow: 0 0 15px var(--glow-amber);
+}
+
+.colony-border {
+  border: 1px solid var(--colony-amber);
+  box-shadow: 0 0 20px rgba(251, 191, 36, 0.15);
+}
+
+.hex-bg {
+  background-image: radial-gradient(var(--colony-amber) 0.5px, transparent 0.5px);
+  background-size: 20px 20px;
+  opacity: 0.05;
+}
+
+/* Custom Scrollbar for the Colony */
+.custom-scrollbar::-webkit-scrollbar {
+  width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+  background: var(--colony-obsidian);
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+  background: var(--gradient-honey);
+  border-radius: 10px;
+}

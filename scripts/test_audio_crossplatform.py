@@ -2,7 +2,7 @@ import sys
 import os
 sys.path.append(os.path.dirname(os.path.dirname(__file__)))
 
-from platform.detector import get_platform_module
+from hardware_platform.detector import get_platform_module
 from dotenv import load_dotenv
 
 load_dotenv()

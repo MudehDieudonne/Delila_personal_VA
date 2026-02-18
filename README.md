@@ -19,34 +19,46 @@ Delila is more than a voice assistant; she is a digital queen inheriting the tra
 
 Delila runs in a secure, containerized environment.
 
-### Prerequisites
+#### 👑 Arising Delila
 
-- Docker & Docker Compose
-- Python 3.10+
-- Git
+To begin serving the Queen and managing the colony, use the sovereign orchestration script:
 
-### Quick Start
+```bash
+./arise_delila.sh
+```
 
-1. **Clone & Setup**:
+This will simultaneously launch:
 
-   ```bash
-   git init
-   npm install
-   ```
+1. **The Royal Dashboard**: A premium UI at `http://localhost:3000` to visualize Delila's status, thoughts, and the colony manifest.
+2. **The Queen's Brain**: The Python core responsible for STT, NLP, and Colony management.
 
-2. **Launch the Colony**:
+## 🛠 Local Environment Setup
 
-   ```bash
-   docker-compose up --build
-   ```
+If you prefer to setup or run components manually:
 
-## 📜 Documentation
+1. **Virtual Environment**:
 
-Full project specifications are available in the `docs` directory:
+    ```bash
+    python3 -m venv venv
+    source venv/bin/activate
+    pip install -r requirements.txt
+    ```
 
-- [Project Goal](file:///home/zamba/Rebase_projects starting_From js/voic-assist/docs/goal.md)
-- [SRS](file:///home/zamba/Rebase_projects starting_From js/voic-assist/docs/srs.md)
-- [SRD](file:///home/zamba/Rebase_projects starting_From js/voic-assist/docs/srd.md)
+2. **Dashboard Setup**:
+
+    ```bash
+    cd ui
+    npm install
+    npm run dev
+    ```
+
+## 📚 Documentation
+
+- [Project Goal](file:///home/zamba/.gemini/antigravity/brain/b2e5ea7b-5344-4ed2-b03d-1486c01e17e0/goal.md)
+- [SRS](file:///home/zamba/.gemini/antigravity/brain/b2e5ea7b-5344-4ed2-b03d-1486c01e17e0/srs.md)
+- [SRD](file:///home/zamba/.gemini/antigravity/brain/b2e5ea7b-5344-4ed2-b03d-1486c01e17e0/srd.md)
+- [Implementation Plan](file:///home/zamba/.gemini/antigravity/brain/b2e5ea7b-5344-4ed2-b03d-1486c01e17e0/implementation_plan.md)
+- [Walkthrough](file:///home/zamba/.gemini/antigravity/brain/b2e5ea7b-5344-4ed2-b03d-1486c01e17e0/walkthrough.md)
 
 ---
 "Arise Delila. Serve the King. Grow the Colony."

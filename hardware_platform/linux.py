@@ -39,28 +39,50 @@ class LinuxAudio:
     
     @staticmethod
     def text_to_speech(text):
-        """TTS on Linux"""
+        """TTS on Linux - Neural Voice Priority"""
         try:
-            # Try multiple TTS engines
-            engines = [
-                ["espeak", text],
-                ["spd-say", text],
-                ["festival", "--tts"]  # Would need input via pipe
-            ]
+            # PRIORITY 1: Piper TTS (Natural Neural Voice)
+            try:
+                from hardware_platform.piper_tts import PiperTTS
+                piper = PiperTTS()
+                if piper.available:
+                    success = piper.speak(text)
+                    if success:
+                        return True
+                    print("⚠️  Piper TTS failed, trying fallback...")
+            except Exception as e:
+                print(f"⚠️  Piper TTS error: {e}, trying fallback...")
             
-            for engine_cmd in engines:
-                try:
-                    if engine_cmd[0] == "festival":
-                        # Festival needs text via stdin
-                        process = subprocess.Popen(engine_cmd, stdin=subprocess.PIPE)
-                        process.communicate(input=text.encode())
-                    else:
-                        subprocess.run(engine_cmd, timeout=10)
-                    return True
-                except (subprocess.SubprocessError, FileNotFoundError):
-                    continue
+            # FALLBACK 1: spd-say with feminine parameters
+            try:
+                subprocess.run(
+                    ["spd-say", "-t", "female1", "-p", "20", "-r", "-10", text],
+                    timeout=10,
+                    check=True
+                )
+                return True
+            except (subprocess.SubprocessError, FileNotFoundError):
+                pass
             
-            print("No TTS engine found. Install: sudo apt install espeak")
+            # FALLBACK 2: Basic spd-say
+            try:
+                subprocess.run(["spd-say", text], timeout=10, check=True)
+                return True
+            except (subprocess.SubprocessError, FileNotFoundError):
+                pass
+            
+            # FALLBACK 3: espeak (last resort)
+            try:
+                subprocess.run(
+                    ["espeak", "-v", "en-uk-rp+f3", "-p", "60", text],
+                    timeout=10,
+                    check=True
+                )
+                return True
+            except (subprocess.SubprocessError, FileNotFoundError):
+                pass
+            
+            print("❌ No TTS engine available. Install Piper or spd-say.")
             return False
             
         except Exception as e:

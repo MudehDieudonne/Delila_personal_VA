@@ -1,0 +1,85 @@
+import os
+import time
+from wake_word import DelilaWakeWord
+from colony.queen import Queen
+from dotenv import load_dotenv
+from status_server import start_server_thread, update_state, get_manual_command
+
+load_dotenv()
+
+def main():
+    # 1. Start UI Status Server
+    start_server_thread()
+    update_state({"status": "Booting", "thought": "Initializing Colony leadership..."})
+    
+    print("🚀 Initializing Delil-VA: The Queen's Colony...")
+    
+    access_key = os.getenv("PICOVOICE_ACCESS_KEY") or os.getenv("PORCUPINE_ACCESS_KEY")
+    if not access_key:
+        print("❌ Error: PICOVOICE_ACCESS_KEY or PORCUPINE_ACCESS_KEY must be set in .env")
+        return
+
+    # 1. Wake Word Layer
+    try:
+        delila_ww = DelilaWakeWord(access_key)
+        queen = Queen()
+        
+        # 1. Wake Word Layer
+        delila_ww.start_listening()
+        
+        while True:
+            # Check for Voice Wake Word
+            ww_detected = delila_ww.check_for_wake_word()
+            
+            # Check for Manual GUI Commands
+            manual_cmd = get_manual_command()
+            
+            if ww_detected or manual_cmd:
+                # 2. Sensing Layer (STT)
+                if manual_cmd:
+                    user_text = manual_cmd
+                    print(f"📥 King sent a manual command: {user_text}")
+                else:
+                    update_state({"status": "Listening", "thought": "Awaiting King's command..."})
+                    print(f"👂 {queen.name} is listening for your command...")
+                    # Simulate the King's voice command
+                    user_text = "Delila, research wealth generation."
+                
+                update_state({"last_command": user_text})
+                
+                # 3. Reasoning Layer (NLP)
+                update_state({"status": "Thinking", "thought": f"Analyzing intent: {user_text}"})
+                intent, response_text = queen.brain.process_intent(user_text)
+                
+                # 4. Action Layer
+                if intent == "research":
+                    update_state({"thought": "Diving into the web for knowledge synthesis..."})
+                    self_learning = queen.generals["Researcher"].research(user_text)
+                    response_text += f"\n{self_learning}"
+                
+                decision = queen.think(user_text)
+                print(f"🧠 Queen's Decision: {decision}")
+                update_state({"thought": decision})
+                
+                # 5. Output Layer (TTS)
+                update_state({"status": "Speaking", "last_response": response_text})
+                queen.voice.speak(response_text)
+                
+                # 6. Procreation Layer
+                if "birthed" in decision.lower() or "finance" in decision.lower():
+                     queen.give_birth("Capital-X", "Commander", "Aggressive Wealth Growth")
+                     update_state({"colony_size": len(queen.colony["Generals"]) + len(queen.colony["Commanders"])})
+                
+                time.sleep(1) # Brief pause before returning to ears-active
+                delila_ww.start_listening() 
+            
+            # Prevent high CPU polling
+            time.sleep(0.01)
+    except Exception as e:
+        print(f"💥 Fatal error: {e}")
+    finally:
+        if 'delila' in locals():
+            delila.cleanup()
+
+if __name__ == "__main__":
+    main()

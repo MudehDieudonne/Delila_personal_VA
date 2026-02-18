@@ -37,11 +37,12 @@ This document specifies the software requirements for Delil-VA (Delila), an **Au
 - **FR-15**: The system MUST navigate the web using evasion techniques (e.g., rotating proxies, fingerprint masking) to avoid detection.
 - **FR-16**: Any financial transaction MUST require explicit approval from the King.
 
-### 2.8 Agent Colony & Growth
+### 2.8 Agent Colony & Procreation
 
-- **FR-17**: Delila MUST manage a General for "Growth & Knowledge" tasked with upgrading the system and expanding the colony.
-- **FR-18**: The system MUST monitor hardware performance and recommend upgrades to the King.
+- **FR-17**: Delila MUST be able to "give birth" (instantiate and configure) to new AI agents as needed.
+- **FR-18**: Delila MUST manage the lifecycle and maintenance of her colony.
 - **FR-19**: Delila MUST be able to spawn and control distributed worker agents across available devices.
+- **FR-25**: Delila MUST possess "Self-Thinking" capabilities to prioritize colony tasks and self-upgrades without constant external input.
 
 ### 2.9 Constraints, Reporting & Interaction
 
@@ -50,6 +51,8 @@ This document specifies the software requirements for Delil-VA (Delila), an **Au
 - **FR-22**: The system MUST initiate regular interactions with the King to understand his needs and provide assistance.
 - **FR-23**: The system MUST share a "Daily Knowledge Summary" of what she has learned and accomplished.
 - **FR-24**: The system MUST provide diagnostic assistance for the King's tasks and well-being.
+- **FR-26**: The system MUST be capable of autonomous web research to acquire any requested or needed knowledge.
+- **FR-27**: Delila MUST be able to teach herself any new skill and integrate it into the colony's workflows.
 
 ## 3. Non-Functional Requirements
 

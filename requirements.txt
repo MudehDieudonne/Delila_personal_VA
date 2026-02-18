@@ -2,4 +2,9 @@ pvporcupine
 pvrecorder
 openai-whisper
 python-dotenv
+psutil
+duckduckgo-search
+flask
+flask-socketio
+eventlet
 # MLC will be installed separately

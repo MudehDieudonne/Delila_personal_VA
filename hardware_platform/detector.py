@@ -31,10 +31,10 @@ def get_platform_module():
     print(f"🖥️  Detected platform: {platform}")
     
     if platform == "android":
-        from platform import android
+        from hardware_platform import android
         return android
     else:
-        from platform import linux
+        from hardware_platform import linux
         return linux
 
 # Test
